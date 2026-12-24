@@ -1,0 +1,12 @@
+# Changelog
+
+## Feather of Return · 2026-12-15
+
+- Added a moonlit sanctuary, return paths, high arch, optional heart, ferry, checkpoint saves and a route diagram.
+- Added variable jumps, momentum, a three-hit chain, parry counters and a two-phase encounter with a marked judgment column.
+- Added gamepad input, motion reduction, volume levels and regional audio variations.
+- Separated source files, embedded original art at build time and added route regression tests.
+
+## Prototype
+
+Four one-way rooms, two backgrounds and a single boss. Preserved at 5b0c27b.

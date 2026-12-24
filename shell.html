@@ -1,0 +1,22 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DUAT • The Sunless King</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030205;color:#fbe0af;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:Georgia,serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:black;user-select:none}
+canvas,section{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{text-align:center;background:radial-gradient(ellipse at 50% 18%,transparent 12%,#08040a38 52%,#030206ce 99%),linear-gradient(transparent 22%,#0c020655 40%,#070409cd 90%);text-shadow:0 2px 8px black}
+h1{margin:0;position:absolute;top:25%;width:100%;font:normal 12cqw/1 "Times New Roman";letter-spacing:.14em;padding-left:.14em;background:linear-gradient(#fff4c9 23%,#e9bc78 60%,#8e4c29 86%);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .35cqw .2cqw #190204)}
+h2{position:absolute;top:48%;width:100%;margin:0;font:normal 1.55cqw Georgia;letter-spacing:.48em;padding-left:.48em}h2:before,h2:after{content:'';display:inline-block;width:8cqw;height:1px;background:linear-gradient(90deg,transparent,#e3b273);vertical-align:middle;margin:0 1.4cqw}h2:after{transform:rotate(180deg)}
+button{cursor:pointer;font:normal 1.15cqw Georgia;text-transform:uppercase;letter-spacing:.24em;color:#dfbd89;background:none;border:none;padding:.8cqw 1.6cqw;text-shadow:0 2px 5px black}button:hover,button:focus-visible{color:white;filter:drop-shadow(0 0 6px #ff862d)}
+#menu{position:absolute;top:66%;width:100%;display:grid;justify-items:center;gap:1cqw}
+#go{color:#ffe6b7;font-size:1.47cqw;padding:1.05cqw 3cqw;background:linear-gradient(90deg,transparent,#520e13c9,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#d7a967,transparent) 1}
+#go:before,#go:after{content:'◆';color:#eeba70;font-size:.85cqw;vertical-align:middle;margin:0 1.4cqw}
+#sound,#full,#pause{position:absolute;bottom:3%;font:1cqw Georgia}#sound{left:1%}#full{right:1%}#pause{top:2%;bottom:auto;right:1%}
+#note{position:absolute;top:24%;width:100%;font:3.7cqw Georgia;letter-spacing:.1em}small{display:block;margin:2cqw auto;font:1.4cqw/1.9 Georgia;letter-spacing:.05em;color:#f3dab9}
+section.dim{background:#08050be0}.dim h1,.dim h2{display:none}.dim #menu{top:73%}
+#tools{position:absolute;top:3%;left:2%}#tools button{font-size:1cqw;padding:.8cqw}
+.dim #note{top:16%}.dim #menu{top:69%;gap:.4cqw}#note small{font-size:1.6cqw}
+#route{position:absolute;right:8%;top:2%;font-size:1cqw}
+#note b{color:#88ead6}button:focus-visible{outline:1px solid #e8ac6a}
+</style>
+<main><canvas width=480 height=270></canvas><button id=route hidden>Map · M</button><section><div id=tools><button id=motion>Motion · Full</button><button id=volume>Volume · 75%</button></div>
+<h1>DUAT</h1><h2>THE SUNLESS KING</h2>
+<div id=note></div><div id=menu><button id=go>Begin descent</button><button id=help>Controls</button><button id=fresh hidden>New descent</button></div>
+<button id=sound>♫ &nbsp; Sound on</button><button id=full>⛶ &nbsp; Fullscreen</button></section><button id=pause hidden>Ⅱ &nbsp; Esc</button></main>

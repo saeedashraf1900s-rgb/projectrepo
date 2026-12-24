@@ -1,6 +1,6 @@
 
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),panel=$('section'),go=$('#go'),help=$('#help'),pause=$('#pause'),sound=$('#sound'),full=$('#full'),note=$('#note')
-const bg=['SKY','TOMB','MOON'].map(src=>{let i=new Image;i.src='data:image/png;base64,'+src;return i})
+const bg=['SKY','TOMB','MOON','CAST','BRIDGE'].map(src=>{let i=new Image;i.src='data:image/png;base64,'+src;return i})
 const {sin,cos,abs,round,random,sign,min,max}=Math,clamp=(v,a,b)=>max(a,min(b,v))
 let mix,volume=.75,reduced=false,ac,mute=false,beat=0
 function tone(f,d=.2,v=.07,end=f,type='sine'){

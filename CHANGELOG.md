@@ -1,5 +1,9 @@
 # Changelog
 
+## Court of Ash · 2026-12-24
+
+- Replaced procedural figures with illustrated combat poses and introduced carved bridges, animated braziers and a 1440 × 810 drawing surface.
+
 ## Feather of Return · 2026-12-15
 
 - Added a moonlit sanctuary, return paths, high arch, optional heart, ferry, checkpoint saves and a route diagram.

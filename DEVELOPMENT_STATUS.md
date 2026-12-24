@@ -17,6 +17,6 @@ The Sunless King buried his own name to escape judgment. The feather grants a se
 
 ## Next work and limitations
 
-Prioritize bespoke sprites for the king and falcon bearer, a clearer distinction between warning and recovery poses, and human balance tests with and without the heart. Measure browser frame time on modest hardware before expanding the region. Check gamepad hot-plug and remapping, particularly held directions through menus. Add controller-specific prompts, persistent accessibility preferences and independent save slots. Audio uses synthesized cues and a repeating motif. No recorded soundtrack or voice acting. The map is a route diagram. No NPC quest system or equipment screen yet.
+The king and falcon bearer have dedicated poses. Prioritize more walk frames, a clearer distinction between warning and recovery poses, and human balance tests with and without the heart. Measure browser frame time on modest hardware before expanding the region. Check gamepad hot-plug and remapping, particularly held directions through menus. Add controller-specific prompts, persistent accessibility preferences and independent save slots. Audio uses synthesized cues and a repeating motif. No recorded soundtrack or voice acting. The map is a route diagram. No NPC quest system or equipment screen yet.
 
 GitHub remote origin is saeedashraf1900s-rgb/projectrepo. The original local prototype history is preserved separately. Review changes on the development branch before merging.

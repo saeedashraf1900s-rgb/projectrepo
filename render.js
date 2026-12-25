@@ -61,7 +61,7 @@ function figure(e){
  }
  if(!hero&&!reduced&&e.hit)c.translate(-e.hit*.32,0)
  if(e.k===3){
-  c.filter='sepia(.7) saturate(1.8)'
+  glow(0,-27,19,'#e797263a')
   if(!e.swing&&!e.wind&&!e.stun){
    c.fillStyle='#31222a';c.strokeStyle=gold;c.lineWidth=1;c.beginPath();c.ellipse(10,-22,7,14,-.12,0,Math.PI*2);c.fill();c.stroke()
   }
@@ -111,18 +111,32 @@ function flame(x,y){
   poly(i<3?'#fb5314':'#ffdb69',x-4+i*.6,y-27,u-1,y-34,u+sin(a)*2,y-40+4*cos(a),u+2,y-33,x+4-i*.6,y-27)
  }
 }
+// Rebuild only on room/presentation changes. The lake samples this layer
+// instead of copying from the active canvas into itself on every scanline.
+let backdrop
+function backgroundLayer(image,title){
+ if(backdrop?.image===image&&backdrop.title===title)return backdrop.canvas
+ const canvas=document.createElement('canvas')
+ canvas.width=title?1602:1524;canvas.height=title?900:858
+ const layer=canvas.getContext('2d')
+ layer.drawImage(image,0,0,canvas.width,canvas.height)
+ if(!title){layer.fillStyle='#08051355';layer.fillRect(0,0,canvas.width,canvas.height)}
+ backdrop={image,title,canvas}
+ return canvas
+}
 function draw(){
  let title=mode=='title'||mode=='help'&&prior=='title',im=bg[title||room<2?0:room===4?2:1]
  c.save();c.scale(3,3);rect(0,0,480,270,ink)
  if(!title&&shake&&!reduced)c.translate(round((random()-.5)*shake),round((random()-.5)*shake))
- if(im.naturalWidth)c.drawImage(im,title?0:-14-round(reduced?0:look),0,title?534:508,title?300:286)
+ const offset=title?0:-14-round(reduced?0:look)
+ const layer=im.naturalWidth?backgroundLayer(im,title):null
+ if(layer)c.drawImage(layer,offset,0,layer.width/3,layer.height/3)
  if(!title){
- rect(0,0,480,270,'#08051355')
 
  if(room===4||room===2){
  for(let i=0;i<28;i++){
  let u=round(sin(clock*.035+i*.7)*3)
- c.drawImage(c.canvas,0,(204-i)*3,1440,3,u,206+i,480,1)
+ if(layer)c.drawImage(layer,-offset*3,(204-i)*3,1440,3,u,206+i,480,1)
  rect(0,206+i,480,1,'#06213290')
  }
  }

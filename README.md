@@ -4,16 +4,14 @@
 
 ## Play
 
-Move with A/D or arrows. Hold Space for a full jump. Use J for a three-strike chain, K to dash, L to parry just before impact, H to heal and E to interact. After a parry, strike within about a second for a powerful counter. Press M for a route diagram and relics. Press Esc to pause.
+Move with A/D, jump with Space, attack with the mouse or J/U and parry with Q. Use E to interact. See [controls and remapping](CONTROLS.md) and [combat](COMBAT_DESIGN.md).
 
 Follow the eclipse east to the sanctuary. Take the feather under the moon. Return left and jump twice to the high arch above the middle platform. Press E to enter the lake. Look for a lost heart on the Causeway and a ferry at the far shore. Move out of the marked column before it burns.
 
-Standard gamepad bindings use the left stick or D-pad, south for jump, west for strike, east for dash, north for healing, LB for parry, RB for interact, View for map and Menu for pause. Keyboard prompts remain on screen.
-
-One checkpoint is saved at room entry and when progression changes. Continue starts the room with full supplies. Cleared ordinary encounters stay cleared. Continue after victory lets you challenge the king again. New descent asks before replacing the save.
+Use the title screen to choose one of three browser save slots. Rest under the feather to refill health and bind your return. Entering another room moves the checkpoint. Continue after victory allows a rematch.
 
 ## Development
 
-Use Node 24. From this directory run `node build.mjs` to package one offline HTML file, then `node test.mjs` for simulation tests. No package install or web server is required. The generated HTML is excluded from Git. The build combines shell.html, ui.js, world.js, combat.js and render.js in order and embeds the PNG files. duat.template is the original reference source and is excluded from the build.
+Use Node 24. From this directory run `node build.mjs` to package one offline HTML file, then `node test.mjs` for simulation tests. No package install or web server is required. The generated HTML is excluded from Git. The build combines shell.html, ui.js, world.js, combat.js and render.js in order and embeds the PNG and MP3 files. duat.template is the original reference source and is excluded from the build.
 
-See [development status](DEVELOPMENT_STATUS.md), [testing](TESTING.md) and [art and credits](ART_DIRECTION.md).
+See [progress](PROGRESS.md), [verification](TEST_REPORT.md) and [art and credits](ART_DIRECTION.md).

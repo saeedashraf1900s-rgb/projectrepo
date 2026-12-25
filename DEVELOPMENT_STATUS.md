@@ -1,3 +1,5 @@
+Current work is tracked in [PROGRESS.md](PROGRESS.md). The notes below describe the earlier prototype.
+
 # Development status · 15 December 2026
 
 ## Audit and priorities

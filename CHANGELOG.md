@@ -1,5 +1,12 @@
 # Changelog
 
+## Heart Shrine
+
+- Added separate exploration and court music, five effects and level controls.
+- Added three save slots, shrine binding, backup recovery and remappable gameplay inputs.
+- Added heavy attacks, dive, Sun Burst, a guarded lunge and cached scenery.
+
+
 ## Court of Ash · 2026-12-24
 
 - Replaced procedural figures with illustrated combat poses and introduced carved bridges, animated braziers and a 1440 × 810 drawing surface.

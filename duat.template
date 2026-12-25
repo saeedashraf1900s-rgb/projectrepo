@@ -1,0 +1,270 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DUAT • The Sunless King</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030205;color:#fbe0af;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:Georgia,serif}main{position:relative;width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:black;user-select:none}
+canvas,section{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}section{text-align:center;background:radial-gradient(ellipse at 50% 18%,transparent 12%,#08040a38 52%,#030206ce 99%),linear-gradient(transparent 22%,#0c020655 40%,#070409cd 90%);text-shadow:0 2px 8px black}
+h1{margin:0;position:absolute;top:25%;width:100%;font:normal 12cqw/1 "Times New Roman";letter-spacing:.14em;padding-left:.14em;background:linear-gradient(#fff4c9 23%,#e9bc78 60%,#8e4c29 86%);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .35cqw .2cqw #190204)}
+h2{position:absolute;top:48%;width:100%;margin:0;font:normal 1.55cqw Georgia;letter-spacing:.48em;padding-left:.48em}h2:before,h2:after{content:'';display:inline-block;width:8cqw;height:1px;background:linear-gradient(90deg,transparent,#e3b273);vertical-align:middle;margin:0 1.4cqw}h2:after{transform:rotate(180deg)}
+button{cursor:pointer;font:normal 1.15cqw Georgia;text-transform:uppercase;letter-spacing:.24em;color:#dfbd89;background:none;border:none;padding:.8cqw 1.6cqw;text-shadow:0 2px 5px black}button:hover,button:focus-visible{color:white;filter:drop-shadow(0 0 6px #ff862d)}
+#menu{position:absolute;top:66%;width:100%;display:grid;justify-items:center;gap:1cqw}
+#go{color:#ffe6b7;font-size:1.47cqw;padding:1.05cqw 3cqw;background:linear-gradient(90deg,transparent,#520e13c9,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#d7a967,transparent) 1}
+#go:before,#go:after{content:'◆';color:#eeba70;font-size:.85cqw;vertical-align:middle;margin:0 1.4cqw}
+#sound,#full,#pause{position:absolute;bottom:3%;font:1cqw Georgia}#sound{left:1%}#full{right:1%}#pause{top:2%;bottom:auto;right:1%}
+#note{position:absolute;top:24%;width:100%;font:3.7cqw Georgia;letter-spacing:.1em}small{display:block;margin:2cqw auto;font:1.4cqw/1.9 Georgia;letter-spacing:.05em;color:#f3dab9}
+section.dim{background:#08050be0}.dim h1,.dim h2{display:none}.dim #menu{top:73%}
+</style>
+<main><canvas width=480 height=270></canvas><section>
+<h1>DUAT</h1><h2>THE SUNLESS KING</h2>
+<div id=note></div><div id=menu><button id=go>Begin descent</button><button id=help>Controls</button></div>
+<button id=sound>♫ &nbsp; Sound on</button><button id=full>⛶ &nbsp; Fullscreen</button></section><button id=pause hidden>Ⅱ &nbsp; Esc</button></main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),panel=$('section'),go=$('#go'),help=$('#help'),pause=$('#pause'),sound=$('#sound'),full=$('#full'),note=$('#note')
+const bg=['SKY','TOMB'].map(src=>{let i=new Image;i.src='data:image/png;base64,'+src;return i})
+const {sin,cos,abs,round,random,sign,min,max}=Math,clamp=(v,a,b)=>max(a,min(b,v))
+let ac,mute=false,beat=0
+function tone(f,d=.2,v=.07,end=f,type='sine'){
+ if(!ac||mute)return
+ let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime
+ o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,t+d)
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d)
+ o.connect(g).connect(ac.destination);o.start();o.stop(t+d)
+}
+function audio(){if(!ac&&window.AudioContext){ac=new AudioContext;setInterval(()=>{
+ if(mode!='play')return
+ tone(55,3,.11,54);tone(82,2,.055,81);tone([220,233,165,147,110,116,165,110][beat++%8],2,.038,110,'triangle')
+ },1450)}if(ac&&!mute)ac.resume()}
+let mode='title',prior,room=0,p,enemies,shots,fx=[],clock=0,age,shake=0,freeze=0,keys={},tap={},deaths=0
+const layouts=[
+ [[0,217,480]],
+ [[0,217,116],[151,179,107],[296,148,76],[398,205,82]],
+ [[0,202,174],[210,163,92],[345,214,135]],
+ [[0,215,480]]]
+const names=['The Ash Causeway','The Mouth of Night','Lake of the Unburied','The Weighing']
+function screen(next){
+ mode=next;keys={};tap={};panel.hidden=next=='play';pause.hidden=!panel.hidden;panel.className=next=='title'?'':'dim'
+ let [heading,body,action]=({
+ title:['','','Begin descent'],pause:['PAUSED',names[room],'Resume'],dead:['HEART DEVOURED','The scales tip once more.','Rise again'],
+ win:['THE SUN BLEEDS','You cut the king from his throne. The dead speak your name.<br>Deaths &nbsp; '+deaths,'Return to title'],
+ help:['CONTROLS','A / D &nbsp; Move &nbsp; · &nbsp; Space &nbsp; Jump &nbsp; · &nbsp; J &nbsp; Strike<br>K &nbsp; Dash through danger &nbsp; · &nbsp; H &nbsp; Heal &nbsp; · &nbsp; Esc &nbsp; Pause<br>Slay every guardian and walk right. The shrine restores you.','Back']
+ })[next]||['','','']
+ note.innerHTML=heading+'<small>'+body+'</small>';go.textContent=action;help.hidden=!['title','pause'].includes(next)
+}
+function enter(n,retry=false){
+ room=n;age=0;shots=[];fx=[];shake=freeze=0
+ const fresh=!n||n==3||retry
+ p={x:32,y:layouts[n][0][1],vy:0,face:1,hp:fresh?6:min(6,p.hp+1),heal:fresh?2:p.heal,inv:0,atk:0,dash:0,cd:0,ground:true,safe:[32,layouts[n][0][1]],grace:5,buffer:0}
+ enemies=[[[245,0],[410,0]],[[216,1],[342,2,1]],[[128,0,1],[415,2,1]],[[360,0,2]]][n].map(([x,i,k=0])=>{
+ let [l,y,w]=layouts[n][i],hp=[3,3,22][k]
+ return {x,y,k,hp,max:hp,l:l+11,r:l+w-11,face:-1,wait:50,wind:0,hit:0,swing:0,count:0}
+ })
+ screen('play');tone(110,2,.18,55)
+}
+go.onclick=()=>{audio();if(mode=='title'){deaths=0;enter(0)}else if(mode=='dead')enter(room,true);else screen(mode=='help'?prior:mode=='pause'?'play':'title')}
+help.onclick=()=>{prior=mode;screen('help')}
+pause.onclick=()=>screen('pause')
+sound.onclick=()=>{mute=!mute;audio();if(mute)ac?.suspend();else tone(330);sound.textContent=mute?'♫  Sound off':'♫  Sound on'}
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'⛶  Exit fullscreen':'⛶  Fullscreen'
+onblur=()=>{if(mode=='play')screen('pause')}
+onkeydown=e=>{
+ let k=e.code;if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ if(k=='Escape'){if(mode=='play')screen('pause');else if(mode=='pause'||mode=='help')go.click();return}
+ if(mode!='play'){if(k=='Enter'&&document.activeElement.tagName!='BUTTON')go.click();return}
+ e.preventDefault();keys[k]=tap[k]=1
+}
+onkeyup=e=>keys[e.code]=0
+function burst(x,y,col,n=12){
+ for(let i=0;i<n;i++)fx.push({x,y,vx:random()*5-2.5,vy:-random()*4,t:12+random()*19,col})
+}
+function harm(f,fall=false){
+ if(!fall&&(p.inv||p.dash))return
+ p.hp--;p.inv=66;shake=7;tone(130,.45,.2,26,'triangle');burst(p.x,p.y-17,'#fd2335')
+ if(fall){[p.x,p.y]=p.safe;p.vy=p.dash=0}
+ else {p.x=clamp(p.x+f*11,9,470);p.vy=-2}
+ if(p.hp<=0){deaths++;screen('dead')}
+}
+
+function update(){
+ if(freeze){freeze--;return}
+ age++;shake=max(0,shake-1)
+ for(let k of ['inv','atk','dash','cd','grace','buffer'])p[k]=max(0,p[k]-1)
+ let dir=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
+ if(dir&&!p.dash&&p.atk<9)p.face=dir
+ if(tap.Space||tap.KeyW||tap.ArrowUp)p.buffer=8
+ if(p.buffer&&p.grace){p.vy=-6;p.grace=p.buffer=0;tone(120,.15,.05,280)}
+ if((tap.KeyK||tap.ShiftLeft)&&!p.cd){p.dash=11;p.cd=43;p.atk=0;tone(280,.22,.07,35,'triangle')}
+ if(tap.KeyH&&p.heal&&p.hp<6){p.hp=min(6,p.hp+3);p.heal--;burst(p.x,p.y-12,'#6ffff2',28);tone(330,.8,.1,660)}
+ if((keys.KeyJ||tap.KeyJ)&&!p.atk&&!p.dash){p.atk=21;tone(550,.13,.05,50,'triangle')}
+ tap={}
+ p.walk=dir;p.x=clamp(p.x+(p.dash?p.face*5:dir*(p.atk&&p.ground?1.26:1.92)),8,enemies.length||room==3?468:481)
+ if(p.dash){p.vy=0;burst(p.x,p.y-5,'#e4b577',2)}
+ else p.vy+=.27
+ p.ground=false
+ for(let [x,y,w] of layouts[room])if(p.x>=x-3&&p.x<=x+w+3&&p.y<=y&&p.y+p.vy>=y){
+ p.y=y;p.vy=0;p.ground=true;p.grace=6;p.safe=[clamp(p.x,x+14,x+w-14),y]}
+ p.y+=p.vy
+ if(p.y>274)harm(0,true)
+ if(mode!='play')return
+ if(p.x>477&&p.ground&&p.y===layouts[room].at(-1)[1]){enter(room+1);return}
+ for(let e of enemies){
+ let dx=p.x-e.x,d=abs(dx),boss=e.k==2,range=boss?65:35
+ if(e.hit)e.hit--;if(e.swing)e.swing--
+ if(p.atk==16&&d<(boss?54:46)&&dx*p.face<10&&p.y>e.y-(boss?74:40)&&p.y<e.y+29){
+ e.hp--;e.hit=9;shake=4;freeze=3;burst(e.x,e.y-20,'#ce1124',24);burst(e.x,e.y-23,'#ffc463',9);tone(170,.23,.14,32,'sawtooth')
+ if(!boss)e.x=clamp(e.x+p.face*6,e.l,e.r)
+ if(!e.hp){burst(e.x,e.y-26,'#ffa953',38);continue}
+ }
+ if(e.wind){
+ if(!--e.wind){
+ e.swing=12;tone(90,.4,.13,25,'triangle')
+ if(e.cast){
+ let a=Math.atan2(p.y-16-(e.y-26),p.x-e.x)
+ for(let b of boss?[-.32,0,.32]:[0])shots.push({x:e.x,y:e.y-26,vx:2.15*cos(a+b),vy:2.15*sin(a+b)})
+ }else{
+ if(dx*e.face>=-6&&d<range&&abs(p.y-e.y)<(boss?46:31))harm(e.face)
+ if(boss){shake=6;for(let f of [-1,1])shots.push({x:e.x,y:e.y-5,vx:f*2.7,vy:0})}
+ }
+ e.wait=boss?(e.hp<12?25:43):55
+ }
+ }else if(!e.swing){
+ e.face=sign(dx)||1;e.wait--
+ if(e.wait<=0&&(boss||e.k==1||d<30&&abs(e.y-p.y)<33)){
+ e.cast=e.k==1||boss&&(d>70||++e.count%3==0);e.wind=boss?32:26;tone(200,.24,.03,360)
+ }else if(e.k!=1&&d>22&&d<(boss?500:177))e.x=clamp(e.x+e.face*(boss?1.36:.57),e.l,e.r)
+ }
+ if(mode!='play')return
+ }
+ enemies=enemies.filter(e=>e.hp)
+ shots=shots.filter(s=>{
+ s.x+=s.vx;s.y+=s.vy
+ if(abs(p.x-s.x)<9&&abs(p.y-16-s.y)<16&&!p.dash){harm(sign(s.vx));return false}
+ return s.x>0&&s.x<480&&s.y>0&&s.y<270
+ })
+ if(mode!='play')return
+ for(let z of fx){z.x+=z.vx;z.y+=z.vy;z.vy+=.18;z.t--}fx=fx.filter(z=>z.t>0)
+ if(!enemies.length&&room==3&&fx.length==0)screen('win')
+}
+const gold='#e7ac58',bone='#fff2ca',ink='#0c0912',red='#c41931',aqua='#69efe0'
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(round(x),round(y),w,h)}
+function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(round(pts[i]),round(pts[i+1]));c.fill()}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');rect(x-r,y-r,2*r,2*r,g)}
+function label(s,x,y,size=8,col=bone){c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillStyle=ink;c.fillText(s,x+1,y+1);c.fillStyle=col;c.fillText(s,x,y)}
+function figure(e){
+ let hero=e===p,b=e.k==2,m=e.k==1,atk=hero?e.atk>8&&e.atk<19:e.swing&&!e.cast,t=clock*.16,
+ step=hero?!e.ground?4:e.walk?5*sin(t):0:e.wind?0:2*sin(t),light=hero?bone:m?aqua:gold,dark=hero?'#b9a17c':'#876044'
+ c.save();c.translate(round(e.x),round(e.y));c.scale(e.face*(b?2.2:1),b?2.2:1)
+ if(hero&&e.inv&&clock%6<3)c.globalAlpha=.46
+ if(e.hit)c.filter='brightness(4)'
+ if(e.dash)c.scale(1,.63)
+ for(let f of [-1,1]){
+ let u=f*(4+step)
+ poly(ink,-5,-15,5,-15,u+2,0,u-3,0)
+ rect(u-2,-8,3,7,dark);rect(u-2,-6,3,1,light);rect(u-2,-2,6,2,ink);rect(u,-2,3,1,light)
+ }
+ c.translate(0,round(sin(t*.42)))
+ if(hero){
+ let w=sin(t)*3
+ poly('#720c25',1,-29,-10,-28,-22,-23+w,-34,-26+w,-24,-19+w,-11,-17,-3,-9)
+ poly('#fa2636',1,-29,-12,-28,-23,-22+w,-34,-26+w,-22,-20+w,-10,-25,0,-23)
+ poly(red,-4,-24,-13,-16,-26,-13+w,-16,-13,-9,-15,-3,-18)
+ }
+ poly(ink,-8,-27,7,-27,5,-18,10,-7,0,-10,-10,-5,-5,-17)
+ poly(dark,-4,-17,4,-18,7,-9,0,-11,-8,-7)
+ poly(light,-3,-17,2,-17,-2,-10,-7,-8)
+ rect(-5,-18,10,2,gold);rect(-1,-17,3,8,red)
+ for(let j=0;j<3;j++)rect(-4,-24+j*2,8-j,1,dark)
+ poly(gold,-9,-27,8,-27,1,-21,-6,-24);poly(ink,-6,-26,6,-26,1,-23)
+ rect(-8,-25,4,7,dark);rect(-9,-23,5,2,light)
+ if(hero){
+ poly(ink,-7,-28,-5,-37,1,-40,7,-36,10,-31,5,-27)
+ poly(bone,-8,-27,-5,-37,1,-39,6,-36,10,-32,6,-33,3,-29,0,-31)
+ poly('#a98e72',-8,-27,-5,-36,2,-38,-2,-35,-1,-31)
+ poly(ink,-2,-34,6,-35,3,-32,1,-32);rect(2,-34,2,1,aqua)
+ rect(-6,-29,12,3,red);rect(-4,-29,9,1,'#ff5740')
+ }else{
+ poly(ink,-10,-23,-6,-36,6,-36,7,-27,1,-26,-3,-30)
+ if(m){for(let i=0;i<4;i++)rect(-5,-36+2*i,11-i,1,i==2?ink:dark)}
+ else{
+ poly(ink,-5,-34,-8,-46,-2,-38,2,-37,3,-46,6,-35,14,-32,13,-30,3,-29)
+ poly(gold,-7,-44,-3,-36,-5,-35);rect(-6,-36,11,1,gold)
+ for(let i=0;i<5;i++)rect(-6-i,-34+2*i,3,1,gold)
+ }
+ rect(2,-33,4,1,e.wind?bone:m?aqua:'#ff4226')
+ }
+ if(e.wind){glow(7,-32,19,'#ff3e18');label('!',0,-46,10)}
+ if(atk){
+ poly(hero?'#ffdc8b99':'#ff331688',4,-23,19,-44,35,-37,43,-23,39,-10,19,-4)
+ poly(hero?bone:'#ff7a41',12,-45,32,-41,42,-31,44,-20,39,-11,28,-6,37,-13,39,-25,31,-37)
+ }
+ if(!m){
+ c.save();c.translate(7,-20);c.rotate(atk?-.12:e.wind||e.atk>18?-1.65:hero?.46:.52)
+ rect(-3,-1,13,2,gold);rect(5,-4,2,8,gold)
+ poly(dark,7,-1,18,-1,25,-6,32,-6,36,-11,34,-3,26,-2,19,2,7,2)
+ poly(light,7,1,18,0,25,-4,33,-5,36,-11,34,-3,25,-2,19,2,7,2);c.restore()
+ }
+ rect(4,-24,4,6,dark);rect(5,-21,5,2,light);c.restore()
+}
+
+function floor(x,y,w){
+ c.save();c.beginPath();c.rect(x,y,w,100);c.clip()
+ rect(x,y,w,100,ink)
+ for(let j=0;j<6;j++)for(let i=-1;i<w/24;i++){
+ let a=x+i*24+j%2*12,h=y+11*j,k=abs(sin(a*19+h))
+ rect(a,h,23,10,k>.5?'#302331':'#231d29');rect(a,h,23,1,'#594049')
+ rect(a,h,1,9,'#49333d');rect(a+3,h+2,6*k,1,'#49333d')
+ poly(ink,a+18,h,a+14,h+5,a+17,h+4,a+14,h+10,a+19,h+3,a+16,h+4)
+ }
+ rect(x,y,w,2,'#d49769');rect(x,y+3,w,1,'#7b4941');rect(x,y+9,w,5,'#140f17')
+ for(let i=x;i<x+w;i+=8)poly('#976044',i,y+10,i+6,y+10,i+3,y+13)
+ let g=c.createLinearGradient(0,y,0,y+46);g.addColorStop(0,'transparent');g.addColorStop(1,'#05040a');rect(x,y,w,110,g);c.restore()
+}
+function flame(x,y){
+ rect(x-3,y-25,6,25,ink);rect(x-2,y-24,1,23,'#9a6240')
+ poly(gold,x-8,y-26,x+8,y-26,x+3,y-21,x-3,y-21)
+ glow(x,y-31,29,'#ff5009bb')
+ for(let j=-4;j<=4;j++)rect(x+j,y-26,1,-9+abs(j)+round(3*sin(clock*.18+j*3)),abs(j)<2?'#ffeb87':'#ff6520')
+}
+function draw(){
+ let title=mode=='title'||mode=='help'&&prior=='title',im=bg[title||room<2?0:1]
+ c.save();rect(0,0,480,270,ink)
+ if(!title&&shake)c.translate(round((random()-.5)*shake),round((random()-.5)*shake))
+ if(im.naturalWidth)c.drawImage(im,title?0:room%2?-24:0,0,title?534:room%2?528:480,title?300:room%2?297:270)
+ if(!title){
+ rect(0,0,480,270,'#08051355')
+ if(room==3){
+ rect(59,177,19,38,ink);rect(57,177,23,2,gold);rect(55,211,27,4,'#89674e')
+ for(let i=0;i<5;i++)rect(63,184+i*5,11-i,1,'#705043')
+ glow(68,163,27,aqua);label('☥',68,174+sin(clock*.05)*2,24,bone)
+ }
+ for(let a of layouts[room])floor(...a)
+ flame(15,layouts[room][0][1]);flame(462,layouts[room].at(-1)[1])
+ if(!enemies.length&&room<3){if(room==0)label('The gate opens. Walk right.',240,58,9);glow(468,180,28,'#ffac44aa');label('➤',469,layouts[room].at(-1)[1]-45,13)}
+ for(let e of enemies){
+ figure(e)
+ if(e.k!=2){rect(e.x-11,e.y-61,22,4,ink);rect(e.x-10,e.y-60,20*e.hp/e.max,2,'#eb4845')}
+ else{label('THE SUNLESS KING',240,244,9,gold);rect(110,249,260,6,gold);rect(111,250,258,4,ink);rect(111,250,258*e.hp/e.max,4,red)}
+ }
+ figure(p)
+ for(let s of shots){glow(s.x,s.y,13,'#ff3300');rect(s.x-3,s.y-3,6,6,'#ff5123');rect(s.x-2,s.y-2,4,4,bone)}
+ for(let z of fx)rect(z.x,z.y,2,2,z.col)
+ rect(11,13,102,10,ink);rect(11,13,102,1,gold);rect(11,22,102,1,gold)
+ for(let i=0;i<6;i++){rect(15+i*16,15,15,6,i<p.hp?red:'#38222b');if(i<p.hp)rect(15+i*16,15,15,1,'#ff7261')}
+ rect(14,25,98*(1-p.cd/43),2,aqua)
+ for(let i=0;i<2;i++){let x=18+i*10;rect(x-2,31,4,2,gold);rect(x-3,33,6,7,gold);rect(x-2,34,4,5,i<p.heal?'#cf2032':ink)}
+ if(age<160)label(room==3?'Shrine lit  ·  Blood restored':names[room].toUpperCase(),240,42,11)
+ if(room==0&&age<420)label('A D   Move      SPACE   Jump      J   Strike      K   Dash      H   Heal',240,253,8,gold)
+ if(p.inv>55)rect(0,0,480,270,'#bf071e44')
+ }
+ for(let i=0;i<100;i++){
+ let x=(i*137+clock*.12+sin(clock*.012+i)*11)%480,y=270-((i*79+clock*(.1+i%5*.045))%270)
+ c.globalAlpha=.55+.38*sin(i+clock*.04);rect(x,y,i%11?1:2,1,i%3?'#ff7138':'#ffd682')
+ }
+ c.restore()
+}
+let last=performance.now(),acc=0
+function loop(t){
+ acc+=min(80,t-last);last=t
+ while(acc>=1000/60){clock++;if(mode=='play')update();acc-=1000/60}
+ draw();requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+</script></html>

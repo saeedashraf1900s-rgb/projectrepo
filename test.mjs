@@ -5,7 +5,7 @@ const source=['ui','world','combat','render'].map(n=>readFileSync(n+'.js','utf8'
 const store=new Map()
 const ctx=new Proxy({canvas:{},createRadialGradient:gradient,createLinearGradient:gradient},{get:(t,k)=>t[k]||(()=>{})})
 function gradient(){return {addColorStop(){}}}
-const api={console,assert,document:{querySelector:()=>({getContext:()=>ctx,focus(){}})},Image:class{},performance,requestAnimationFrame(){},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}}
+const api={navigator:{getGamepads:()=>[]},console,assert,document:{querySelector:()=>({getContext:()=>ctx,focus(){},querySelectorAll:()=>[]})},Image:class{},performance,requestAnimationFrame(){},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}}
 const test=String.raw`
 function tick(actions='',pressed=''){
  keys={};tap={}
@@ -79,8 +79,32 @@ until(()=>judgment.life===12,()=>tick('D'))
 check(p.hp===capacity())
 memory.heart=false
 enter(3,true);fight();until(()=>mode==='win',()=>tick())
-localStorage.setItem(saveKey,'{');memory=blank();loadGame()
+localStorage.setItem(saveKey,'{');memory=blank();loadGame();check(saved&&memory.feather);localStorage.setItem(saveKey+'.backup','{');loadGame()
 check(offline&&memory.at===0)
+setSlot(2);enter(4,true);p.x=240;tick('','E');tick('','E')
+check(memory.feather&&memory.anchor[0]===240);setSlot(3);check(!saved)
+setSlot(2);enter(4,true);check(p.x===240&&p.hp===6)
+enter(0,true);tick('U','U');for(let i=0;i<24;i++)tick('U');tick()
+check(p.heavy&&p.power===5)
+enter(0,true);p.soul=3;enemies[0].x=61;tick('','R');check(p.soul===0&&p.burstTime===16&&enemies.length===1);while(freeze)tick();tick();check(p.burstTime===15)
+enter(0,true);tick(' ',' ');for(let i=0;i<9;i++)tick(' ');tick('S','J');check(p.dive);until(()=>p.ground,()=>tick());check(!p.dive)
+enter(0,true);p.cd=4;tick('','K');for(let i=0;i<3;i++)tick();check(p.dash)
+enter(0,true);const pad={id:'Sony 054c Wireless Controller',index:2,axes:[1,0],buttons:Array.from({length:18},()=>({pressed:false}))}
+navigator.getGamepads=()=>[null,null,pad];controller();check(device==='ps'&&keys.KeyD)
+pad.buttons[0].pressed=true;controller();check(tap.Space);tap={};controller();check(!tap.Space)
+enter(1);controller();check(keys.KeyD)
+navigator.getGamepads=()=>[];controller();check(mode==='pause'&&!keys.KeyD)
+enter(0,true);binding=3;capture('key','KeyZ');preferences();check(logical('KeyZ')==='KeyJ')
+c.canvas.getBoundingClientRect=()=>({left:0,width:480})
+c.canvas.onpointerdown({button:2,clientX:1,preventDefault(){}})
+check(tap.KeyU&&p.face===-1);onpointerup({button:2});check(!keys.KeyU)
+pad.id='Xbox';pad.axes=[0,0];pad.buttons[0].pressed=false;pad.buttons[4].pressed=true
+navigator.getGamepads=()=>[pad];controller();check(device==='pad'&&tap.KeyL)
+const press=code=>onkeydown({code,preventDefault(){}})
+press('KeyD');check(keys.KeyD);enter(1);check(keys.KeyD);onkeyup({code:'KeyD'});check(!keys.KeyD)
+press('KeyZ');check(tap.KeyJ);onkeyup({code:'KeyZ'})
+press('Escape');check(mode==='pause');screen('play');check(!tap.KeyJ)
+console.log('PASS • simulated controllers, disconnect, mouse, remap, shrine, slots, charged strike, burst, dive, buffered dodge')
 console.log('PASS • full route, both relics, save reload, ferry, death, boss and ending',clock,'ticks')
 `
 runInNewContext(source+test,api,{timeout:6000})
